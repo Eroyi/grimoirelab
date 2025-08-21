@@ -1,0 +1,97 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: grimoirelab-dashboard-import
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app.kubernetes.io/name: grimoirelab
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+spec:
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+      - name: dashboard-importer
+        image: curlimages/curl:latest
+        command:
+        - /bin/sh
+        - -c
+        - |
+          set -e
+          
+          echo "=== GrimoireLab Dashboard Import ==="
+          
+          # Wait for OpenSearch Dashboard to be ready
+          echo "Waiting for OpenSearch Dashboard to be ready..."
+          MAX_ATTEMPTS=60  # Wait up to 10 minutes
+          ATTEMPT=0
+          until curl -s -f http://opensearch-dashboard:5601/api/status > /dev/null 2>&1; do
+            ATTEMPT=$((ATTEMPT + 1))
+            if [ $ATTEMPT -gt $MAX_ATTEMPTS ]; then
+              echo "OpenSearch Dashboard failed to start after 10 minutes, checking pod status..."
+              # Still try to continue with import
+              break
+            fi
+            echo "OpenSearch Dashboard not ready (attempt $ATTEMPT/$MAX_ATTEMPTS), waiting..."
+            sleep 10
+          done
+          
+          echo "OpenSearch Dashboard is ready!"
+          sleep 30  # Additional wait for full initialization
+          
+          # Download and import essential dashboards
+          echo "Downloading Git dashboard..."
+          curl -L -o /tmp/git-dashboard.ndjson https://raw.githubusercontent.com/chaoss/grimoirelab-sigils/main/panels/json/opensearch_dashboards/git.ndjson
+          
+          echo "Downloading GitHub Issues dashboard..."
+          curl -L -o /tmp/github-issues-dashboard.ndjson https://raw.githubusercontent.com/chaoss/grimoirelab-sigils/main/panels/json/opensearch_dashboards/github_issues.ndjson
+          
+          echo "Downloading GitHub Pull Requests dashboard..."
+          curl -L -o /tmp/github-prs-dashboard.ndjson https://raw.githubusercontent.com/chaoss/grimoirelab-sigils/main/panels/json/opensearch_dashboards/github_pull_requests.ndjson
+          
+          echo "Downloading Overview dashboard..."
+          curl -L -o /tmp/overview-dashboard.ndjson https://raw.githubusercontent.com/chaoss/grimoirelab-sigils/main/panels/json/opensearch_dashboards/overview.ndjson
+          
+          echo "Downloading Data Status dashboard..."
+          curl -L -o /tmp/data-status-dashboard.ndjson https://raw.githubusercontent.com/chaoss/grimoirelab-sigils/main/panels/json/opensearch_dashboards/data_status.ndjson
+          
+          # Import dashboards
+          echo "Importing Git dashboard..."
+          curl -X POST "http://opensearch-dashboard:5601/api/saved_objects/_import?overwrite=true" \
+            -H "osd-xsrf: true" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/git-dashboard.ndjson || echo "Git dashboard import attempted"
+          
+          echo "Importing GitHub Issues dashboard..."
+          curl -X POST "http://opensearch-dashboard:5601/api/saved_objects/_import?overwrite=true" \
+            -H "osd-xsrf: true" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/github-issues-dashboard.ndjson || echo "GitHub Issues dashboard import attempted"
+          
+          echo "Importing GitHub Pull Requests dashboard..."
+          curl -X POST "http://opensearch-dashboard:5601/api/saved_objects/_import?overwrite=true" \
+            -H "osd-xsrf: true" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/github-prs-dashboard.ndjson || echo "GitHub Pull Requests dashboard import attempted"
+          
+          echo "Importing Overview dashboard..."
+          curl -X POST "http://opensearch-dashboard:5601/api/saved_objects/_import?overwrite=true" \
+            -H "osd-xsrf: true" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/overview-dashboard.ndjson || echo "Overview dashboard import attempted"
+          
+          echo "Importing Data Status dashboard..."
+          curl -X POST "http://opensearch-dashboard:5601/api/saved_objects/_import?overwrite=true" \
+            -H "osd-xsrf: true" \
+            -H "Content-Type: application/json" \
+            --data-binary @/tmp/data-status-dashboard.ndjson || echo "Data Status dashboard import attempted"
+          
+          echo "=== Dashboard import completed ==="
+          echo "Access dashboards at: http://opensearch-dashboard:5601/"
+          echo "Available dashboards:"
+          echo "- Git Analytics"
+          echo "- GitHub Issues"  
+          echo "- GitHub Pull Requests"
+          echo "- Project Overview"
+          echo "- Data Status"

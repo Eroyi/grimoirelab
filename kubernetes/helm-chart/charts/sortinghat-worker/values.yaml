@@ -16,11 +16,11 @@ appConfig:
   annotations: {}
   resources:
     cpu:
-      limits: ""
-      requests: ""
+      limits: "1000m"
+      requests: "50m"
     memory:
-      limits: ""
-      requests: ""
+      limits: "256Mi"
+      requests: "128Mi"
 
 dependencies:
   storage:
@@ -34,5 +34,7 @@ service:
   scheme: "http"
   type: ""  # Default to "ClusterIP"
 
-extraEnvs: []
+extraEnvs: 
+  - name: SORTINGHAT_SECRET_KEY
+    value: "secret"
 

@@ -1,8 +1,4 @@
 global:
-  topologyConfig: {}
-  imagePullSecrets: []
-  imageRegistry: ""
-  appName: grimoirelab
   credentials:
     database:
       username: "root"
@@ -11,6 +7,22 @@ global:
       password: "admin"
     redis:
       password: "grimoirelab"
+
+mariadb:
+  install: true
+  auth:
+    rootPassword: "mar1adb4Gr1m0ir3Lab"
+    database: "sortinghat_db"
+
+redis:
+  install: true
+  auth:
+    enabled: true
+    password: "grimoirelab"
+  master:
+    count: 1
+  replica:
+    replicaCount: 0
 
 opensearch-node:
   install: true
@@ -22,10 +34,10 @@ opensearch-node:
     resources:
       cpu:
         limits: "500m"
-        requests: "300m"
+        requests: "200m"
       memory:
-        limits: "3000Mi"
-        requests: "2000Mi"
+        limits: "2Gi"
+        requests: "1Gi"
   dependencies:
     storage:
       enabled: true
@@ -33,7 +45,7 @@ opensearch-node:
         - name: "opensearch-data"
           mountPath: "/usr/share/opensearch/data"
           type: pvc
-          storageClass: gp3
+          storageClass: standard
           size: 10Gi
   service:
     targetPort: 9200
@@ -72,10 +84,19 @@ opensearch-dashboard:
     targetPort: 5601
     scheme: passthrough
     type: ""
-  extraEnvs: []
+  extraEnvs:
+    - name: OPENSEARCH_HOSTS
+      value: "[\"https://opensearch-node:9200\"]"
+    - name: OPENSEARCH_USERNAME
+      value: "admin"
+    - name: OPENSEARCH_PASSWORD
+      value: "admin"
+    - name: DISABLE_SECURITY_DASHBOARDS_PLUGIN
+      value: "false"
 
 mordred:
   install: true
+  githubToken: ""  # GitHub Personal Access Token for API access
   appConfig:
     replicas: 1
     image: docker.io/grimoirelab/grimoirelab:1.7.0
@@ -107,7 +128,9 @@ mordred:
     targetPort: 8000
     scheme: passthrough
     type: ""
-  extraEnvs: []
+  extraEnvs:
+    - name: GITHUB_TOKEN
+      value: ""  # Will be set during deployment
 
 nginx:
   install: true
@@ -153,8 +176,8 @@ sortinghat:
     annotations: {}
     resources:
       cpu:
-        limits: "50m"
-        requests: "20m"
+        limits: "200m"
+        requests: "100m"
       memory:
         limits: "512Mi"
         requests: "256Mi"
@@ -163,67 +186,31 @@ sortinghat:
       enabled: true
       volumes:
         - name: "sortinghat-static"
-          mountPath: "/opt/venv/lib/python3.9/site-packages/sortinghat/static"
+          mountPath: "/opt/sortinghat/sortinghat/static"
           type: pvc
-          storageClass: gp3
           size: 1Gi
+          storageClass: standard
   service:
     targetPort: 9314
     scheme: passthrough
     type: ""
-  extraEnvs:
-    - name: SORTINGHAT_SECRET_KEY
-      value: "secret"
-    - name: SORTINGHAT_DB_HOST
-      value: "mariadb"
-    - name: SORTINGHAT_DB_PORT
-      value: "3306"
-    - name: SORTINGHAT_DB_DATABASE
-      value: "sortinghat_db"
-    - name: SORTINGHAT_REDIS_HOST
-      value: "redis-master"
-    - name: SORTINGHAT_SUPERUSER_USERNAME
-      value: "root"
-    - name: SORTINGHAT_SUPERUSER_PASSWORD
-      value: "root"
-    - name: SORTINGHAT_ALLOWED_HOST
-      value: "sortinghat,nginx,localhost,127.0.0.1,0.0.0.0,[::1]"
+  extraEnvs: []
 
 sortinghat-worker:
   install: true
   appConfig:
     replicas: 1
-    image: docker.io/grimoirelab/sortinghat-worker:1.7.0
+    image: docker.io/grimoirelab/sortinghat:1.7.0
     labels: {}
     annotations: {}
     resources:
       cpu:
-        limits: "1000m"
-        requests: "50m"
+        limits: "200m"
+        requests: "100m"
       memory:
-        limits: "256Mi"
-        requests: "128Mi"
+        limits: "512Mi"
+        requests: "256Mi"
   dependencies:
     storage:
       enabled: false
-  service:
-    scheme: passthrough
-    type: ""
-  extraEnvs:
-    - name: SORTINGHAT_SECRET_KEY
-      value: "secret"
-    - name: SORTINGHAT_DB_HOST
-      value: "mariadb"
-    - name: SORTINGHAT_DB_PORT
-      value: "3306"
-    - name: SORTINGHAT_DB_DATABASE
-      value: "sortinghat_db"
-    - name: SORTINGHAT_REDIS_HOST
-      value: "redis-master"
-
-mariadb:
-  install: false
-
-redis:
-  install: false
-
+  extraEnvs: []

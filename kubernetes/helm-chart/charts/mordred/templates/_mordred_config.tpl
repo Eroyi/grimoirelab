@@ -37,55 +37,40 @@ unaffiliated_group = Unknown
 affiliate = true
 
 [panels]
-kibiter_time_from =
-kibiter_default_index =
-kibiter_url =
-kibiter_version =
+kibiter_time_from = now-90d
+kibiter_default_index = git_uc_cdis_enriched
+kibiter_url = http://opensearch-dashboard:{{ include "port.opensearchDashboard" . }}
+kibiter_version = 6.1.0-1
 
 [phases]
 collection = true
 identities = true
 enrichment = true
-panels = false
-
-#[bugzillarest]
-#raw_index = bugzillarest_demo_raw
-#enriched_index = bugzillarest_demo_enriched
-#no-archive = true
-
-#[confluence]
-#no-archive = true
-#raw_index = confluence_demo_raw
-#enriched_index = confluence_demo_enriched
-
-#[discourse]
-#raw_index = discourse_demo_raw
-#enriched_index = discourse_demo_enriched
-#no-archive = true
+panels = true
 
 [git]
-raw_index = git_demo_raw
-enriched_index = git_demo_enriched
+raw_index = git_uc_cdis_raw
+enriched_index = git_uc_cdis_enriched
+category = commit
 latest-items = true
-studies = [enrich_demography:git, enrich_areas_of_code:git, enrich_onion:git]
 
-#[github]
-#api-token = <YOUR_API_TOKEN_WHERE>
-#enterprise-url = <YOUR_GITHUB_ENTERPRISE_URL>
-#raw_index = github_demo_raw
-#sleep-for-rate = true
-#sleep-time = "300"
-#enriched_index = github_demo_enriched
+[github]
+raw_index = github_uc_cdis_raw
+enriched_index = github_uc_cdis_enriched
+api-token = ${GITHUB_TOKEN}
+sleep-for-rate = true
+category = issue
+sleep-time = 300
 
-#[gitlab:issues]
-#api-token = <YOUR_API_TOKEN_HERE>
-#raw_index = gitlab_issues_demo_raw
-#enriched_index = gitlab_issues_demo_enriched
-#no-archive = true
-#enterprise-url = <YOUR_GITLAB_INSTANCE_URL>
-#sleep-for-rate = true
+[github:pull]
+raw_index = github_uc_cdis_pull_raw
+enriched_index = github_uc_cdis_pull_enriched
+api-token = ${GITHUB_TOKEN}
+sleep-for-rate = true
+category = pull_request
+sleep-time = 300
 
-#[gitlab:merge]
+
 #api-token = <YOUR_API_TOKEN_HERE>
 #raw_index = gitlab_merges_demo_raw
 #enriched_index = gitlab_merges_demo_enriched
@@ -141,17 +126,5 @@ studies = [enrich_demography:git, enrich_areas_of_code:git, enrich_onion:git]
 #sleep-for-rate = true
 #sleep-time = 300
 
-## studies based on enriched indexes
-
-[enrich_demography:git]
-
-[enrich_areas_of_code:git]
-in_index = git_demo_raw
-out_index = git-aoc_demo_enriched
-
-[enrich_onion:git]
-in_index = git
-out_index = git-onion_demo_enriched
-contribs_field = hash
 {{- end }}
 

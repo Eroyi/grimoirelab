@@ -14,16 +14,16 @@ appConfig:
 
   labels: {}
   annotations: {}
-  resources:
-    cpu:
-      limits: ""
-      requests: ""
-    memory:
-      limits: ""
-      requests: ""
   security:
     userID: 1000
     groupID: 1000
+  resources:
+    cpu:
+      limits: "500m"
+      requests: "300m"
+    memory:
+      limits: "3000Mi"
+      requests: "2000Mi"
 
 dependencies:
   storage:
@@ -32,7 +32,7 @@ dependencies:
       - name: "opensearch-data"
         mountPath: "/usr/share/opensearch/data"
         type: pvc
-        storageClass: gp3
+        storageClass: standard
         size: 1Gi
 
 service:

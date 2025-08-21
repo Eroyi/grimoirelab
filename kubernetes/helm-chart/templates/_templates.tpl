@@ -39,11 +39,11 @@ Common Helm chart templates abstract
 
 {{- define "template.resQuota" -}}
 limits:
-  cpu: {{ .Values.appConfig.resources.cpu.limits | quote }}
-  memory: {{ .Values.appConfig.resources.memory.limits | quote }}
+  cpu: {{ .Values.appConfig.resources.cpu.limits | default "" }}
+  memory: {{ .Values.appConfig.resources.memory.limits | default "" }}
 requests:
-  cpu: {{ .Values.appConfig.resources.cpu.requests | quote }}
-  memory: {{ .Values.appConfig.resources.memory.requests | quote }}
+  cpu: {{ .Values.appConfig.resources.cpu.requests | default "" }}
+  memory: {{ .Values.appConfig.resources.memory.requests | default "" }}
 {{- end }}
 
 

@@ -14,13 +14,6 @@ appConfig:
 
   labels: {}
   annotations: {}
-  resources:
-    cpu:
-      limits: ""
-      requests: ""
-    memory:
-      limits: ""
-      requests: ""
 
 dependencies:
   storage:

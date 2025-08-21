@@ -9,7 +9,7 @@ data:
   mordred-setup: |-
     {{- include "config.mordredSetup" . | nindent 4 }}
   mordred-projects: |-
-    {{- include "config.mordredProject" . | nindent 4 }}
+    {{- include "config.mordredProjects" . | nindent 4 }}
   uwsgi-params: |-
     {{- include "config.uwsgiParams" . | nindent 4 }}
   nginx-conf-template: |-

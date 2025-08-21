@@ -11,8 +11,18 @@ Define various environment that referring from other values
   value: "{{ include "cred.database.username" . }}"
 - name: SORTINGHAT_DB_PASSWORD
   value: "{{ include "cred.database.password" . }}"
+- name: SORTINGHAT_DB_HOST
+  value: "grimoirelab-mariadb"
+- name: SORTINGHAT_DB_PORT
+  value: "3306"
+- name: SORTINGHAT_DB_DATABASE
+  value: "sortinghat_db"
+- name: SORTINGHAT_REDIS_HOST
+  value: "grimoirelab-redis-master"
 - name: SORTINGHAT_REDIS_PASSWORD
   value: "{{ include "cred.redis.password" . }}"
+- name: DJANGO_SETTINGS_MODULE
+  value: "sortinghat.config.settings"
 - name: SORTINGHAT_CORS_ALLOWED_ORIGINS
   value: "http://localhost:{{ include "port.nginxListen" . }},http://127.0.0.1:{{ include "port.nginxListen" . }},http://0.0.0.0:{{ include "port.nginxListen" . }}"
 {{- end }}
@@ -24,6 +34,16 @@ Define various environment that referring from other values
   value: "{{ include "cred.database.password" . }}"
 - name: SORTINGHAT_REDIS_PASSWORD
   value: "{{ include "cred.redis.password" . }}"
+- name: SORTINGHAT_REDIS_HOST
+  value: "grimoirelab-redis-master"
+- name: SORTINGHAT_DB_HOST
+  value: "grimoirelab-mariadb"
+- name: SORTINGHAT_DB_PORT
+  value: "3306"
+- name: SORTINGHAT_DB_DATABASE
+  value: "sortinghat_db"
+- name: DJANGO_SETTINGS_MODULE
+  value: "sortinghat.config.settings"
 {{- end }}
 
 {{- define "nativeEnv.opensearchDashboard" -}}
@@ -36,6 +56,10 @@ Define various environment that referring from other values
   value: "{{ include "cred.opensearchNode.password" . }}"
 {{- end }}
 
-{{- define "nativeEnv.mordred" }}
+{{- define "nativeEnv.mordred" -}}
+- name: GITHUB_TOKEN
+  value: "{{ .Values.githubToken }}"
 {{- end }}
 
+{{- define "nativeEnv.mordred" -}}
+{{- end }}

@@ -13,18 +13,15 @@ appConfig:
   pullPolicy: "IfNotPresent"
   labels: {}
   annotations: {}
-  resources:
-    cpu:
-      limits: ""
-      requests: ""
-    memory:
-      limits: ""
-      requests: ""
 
 dependencies:
   storage:
-    enabled: false
-    volumes: []
+    enabled: true
+    volumes:
+      - name: "mordred-config"
+        mountPath: "/home/grimoire/conf"
+        type: configMap
+        configMapName: "grimoirelab-configmap"
 
 service:
   labels: {}

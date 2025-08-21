@@ -16,11 +16,11 @@ appConfig:
   annotations: {}
   resources:
     cpu:
-      limits: ""
-      requests: ""
+      limits: "200m"
+      requests: "100m"
     memory:
-      limits: ""
-      requests: ""
+      limits: "512Mi"
+      requests: "256Mi"
 
 dependencies:
   storage:
